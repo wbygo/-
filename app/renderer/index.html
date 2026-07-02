@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HistoryReel</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">HistoryReel</p>
+          <h1>历史人物短视频素材生成器</h1>
+          <p class="subhead">输入一个历史人物，生成讲稿、配音、字幕和剪映素材包。</p>
+        </div>
+        <div class="status-pill" id="statusPill">准备就绪</div>
+      </section>
+
+      <section class="workspace">
+        <form class="panel form-panel" id="generateForm">
+          <div class="step-card">
+            <div class="step-head compact-head">
+              <span class="step-index">1</span>
+              <div>
+                <h3>配置大模型</h3>
+                <p id="apiSummary">DeepSeek · 等待配置</p>
+              </div>
+              <button type="button" class="secondary small-button" id="toggleApiButton">展开配置</button>
+            </div>
+
+            <div class="api-fields collapsed" id="apiFields">
+              <label class="field">
+                <span>大模型 API</span>
+                <select id="llmProviderSelect" name="llmProvider">
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="openai-compatible">OpenAI 兼容接口</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>API Key</span>
+                <input id="apiKeyInput" name="apiKey" type="password" placeholder="sk-..." autocomplete="off" />
+              </label>
+
+              <label class="field">
+                <span>Base URL</span>
+                <input id="baseUrlInput" name="baseUrl" value="https://api.deepseek.com" autocomplete="off" />
+              </label>
+
+              <label class="field">
+                <span>模型</span>
+                <input id="modelInput" name="model" value="deepseek-chat" autocomplete="off" />
+              </label>
+            </div>
+
+            <div class="config-actions">
+              <button type="button" class="secondary" id="saveSettingsButton">保存 API 配置</button>
+              <span id="settingsStatus">配置会保存在本机，不会写入项目仓库。</span>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head">
+              <span class="step-index">2</span>
+              <div>
+                <h3>输入人物</h3>
+                <p>先确定这条视频讲谁。</p>
+              </div>
+            </div>
+
+            <label class="field">
+              <span>历史人物</span>
+              <input id="personInput" name="person" value="李白" autocomplete="off" />
+            </label>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head">
+              <span class="step-index">3</span>
+              <div>
+                <h3>生成生图提示词</h3>
+                <p>复制到 ChatGPT 或其他图片工具生成 9:16 图片。</p>
+              </div>
+            </div>
+
+            <div class="asset-picker">
+              <button type="button" class="secondary" id="generatePromptsButton">生成提示词</button>
+              <div class="asset-count" id="promptStatus">等待生成</div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head">
+              <span class="step-index">4</span>
+              <div>
+                <h3>导入图片素材</h3>
+                <p>推荐 8-12 张竖屏图，应用会自动按时间轴切换。</p>
+              </div>
+            </div>
+
+            <div class="asset-picker">
+              <button type="button" class="secondary" id="chooseImagesButton">选择图片</button>
+              <div class="asset-count" id="imageCount">未选择图片</div>
+            </div>
+            <div class="asset-picker">
+              <button type="button" class="secondary" id="chooseFolderButton">选择文件夹</button>
+              <div class="asset-count">适合导入 ChatGPT 一次性生成并打包好的图片文件夹</div>
+            </div>
+
+            <label class="field">
+              <span>图片排序方式</span>
+              <select id="imageSortSelect" name="imageSort">
+                <option value="modified" selected>按下载/修改时间排序</option>
+                <option value="name">按文件名排序</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head">
+              <span class="step-index">5</span>
+              <div>
+                <h3>生成视频</h3>
+                <p>生成讲稿、配音、字幕，并合成竖屏 MP4。</p>
+              </div>
+            </div>
+            <label class="field">
+              <span>配音声音</span>
+              <select id="voiceSelect" name="voice">
+                <option value="zh-CN-YunxiNeural">zh-CN-YunxiNeural</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>语速</span>
+              <select id="rateSelect" name="rate">
+                <option value="+0%">正常</option>
+                <option value="-10%">慢一点</option>
+                <option value="+10%">快一点</option>
+                <option value="+20%">短视频快节奏</option>
+              </select>
+            </label>
+
+            <button class="primary" id="generateButton" type="submit">一键生成视频</button>
+          </div>
+
+          <div class="hint">
+            已移除本地模板：讲稿和生图提示词必须使用第三方大模型 API。配音仍使用 Edge 在线朗读声音，不需要 TTS API Key。
+          </div>
+        </form>
+
+        <section class="panel result-panel">
+          <div class="result-header">
+            <div>
+              <h2>生成结果</h2>
+              <p id="resultSummary">还没有生成内容。</p>
+            </div>
+          </div>
+
+          <div class="result-empty" id="emptyState">
+            <div class="empty-mark">MP3</div>
+            <p>点击左侧按钮后，这里会出现配音、字幕和素材包入口。</p>
+          </div>
+
+          <div class="result-content hidden" id="resultContent">
+            <audio id="audioPlayer" controls></audio>
+
+            <div class="actions">
+              <button type="button" class="secondary" id="openVideoButton">定位视频文件</button>
+              <button type="button" class="secondary" id="openProjectButton">打开项目目录</button>
+              <button type="button" class="secondary" id="openAudioButton">定位配音文件</button>
+              <button type="button" class="secondary" id="openCapcutButton">打开剪映素材包</button>
+            </div>
+
+            <dl class="paths">
+              <div>
+                <dt>视频</dt>
+                <dd id="videoPath">-</dd>
+              </div>
+              <div>
+                <dt>配音</dt>
+                <dd id="audioPath">-</dd>
+              </div>
+              <div>
+                <dt>字幕</dt>
+                <dd id="subtitlesPath">-</dd>
+              </div>
+              <div>
+                <dt>讲稿</dt>
+                <dd id="narrationPath">-</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="prompt-content hidden" id="promptContent">
+            <div class="prompt-toolbar">
+              <h3>生图提示词</h3>
+              <button type="button" class="secondary" id="copyPromptsButton">复制全部</button>
+            </div>
+            <p class="prompt-note">复制后直接粘贴到 ChatGPT 图片生成。若无法打包文件夹，就按生成顺序逐张下载；应用默认按下载/修改时间排序匹配分镜。</p>
+            <div class="prompt-list" id="promptList"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./renderer.js"></script>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "name": "historyreel",
+  "version": "0.1.0",
+  "description": "Generate short-form historical figure narration assets with low-cost Edge TTS.",
+  "type": "module",
+  "main": "dist/desktop/main.js",
+  "bin": {
+    "historyreel": "./bin/historyreel.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "desktop": "npm run build && electron .",
+    "smoke:desktop": "npm run build && cross-env HISTORYREEL_SMOKE_TEST=1 electron .",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "check": "tsc -p tsconfig.json --noEmit"
+  },
+  "keywords": [
+    "ai-video",
+    "tts",
+    "edge-tts",
+    "short-video",
+    "douyin",
+    "history"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "commander": "^14.0.2",
+    "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.8",
+    "cross-env": "^7.0.3",
+    "electron": "^37.2.0",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3"
+  }
+}
